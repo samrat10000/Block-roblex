@@ -80,8 +80,6 @@ def extras():
   for i in range(11):
    box(torso,metal,(-.9+.18*i,-.94,.534),(.086,.074,.041),'Stud')
  if idx==1:
-  for s in [-1,1]:
-   for i in range(8):lock(h,hair,(s*.61,1.17,.46-i*.12),(s*(.87+.1*sin(i)),.69+.18*cos(i*4),.59-i*.13),.147)
   ring(h,snow,(0,1.491,.77),.15,.155,.019)
  if idx==2:
   for s in [-1,1]:
@@ -94,7 +92,6 @@ def extras():
   for i in range(35):
    a=i*2*pi/35;tube(h,edge,[(.896*sin(a),1.02,.87*cos(a)),(.896*sin(a),1.318,.87*cos(a))],.011)
   for s in [-1,1]:
-   for i in range(6):lock(h,hair,(s*.57,1.24,.341-i*.17),(s*(.83+.15*cos(i)),.065-.27*sin(i),.607-i*.16),.178)
    tube(h,metal,[(s*.731,1.846,.17),(s*.59,2.127,.235),(s*.602,2.236,.26)],[.041,.024,.006])
  if idx==5:
   ell(h,snow,(0,1.218,-.092),(.892,.56,.789))
@@ -107,19 +104,24 @@ def extras():
   ell(shoulder,rubber,(0,-1.702,.604),(.158,.158,.034))
   tube(shoulder,snow,[(0,-1.606,.64),(0,-1.7,.645),(.081,-1.752,.64)],.012)
  if idx==6:
+  # shearling collar: a dense pile of crossed fur cards over a soft roll, both lapels
+  shear=fur_mat('Fur shearling',(252,250,246),71,curly=True,rough=.9)
+  pts=[];nrm=[]
   for s in [-1,1]:
-   for i in range(25):
-    t=i/24;q=V(s*(.21+.701*t),.607+.481*t,.565-.287*t)
-    lock(torso,snow,q,q+V(s*random.uniform(-.1,.187),random.uniform(-.204,.184),.174),.142)
-  for i in range(11):lock(h,hair,(.38*sin(i),1.341,.481*cos(i)),(.828*sin(i),1.781+.132*cos(i*6),.731*cos(i)),.237)
-  tufts(h,(0,.105,.59),.151,.036,rubber,38,True)
+   line=[V(s*(.21+.701*t),.607+.481*t,.565-.287*t) for t in np.linspace(0,1,9)]
+   tube(torso,snow,line,.075,'Collar roll',9)
+   for t in np.linspace(0,1,60):
+    q=V(s*(.21+.701*t),.607+.481*t,.565-.287*t)
+    for a in np.linspace(-1.2,1.2,5):
+     n=V(s*.45*cos(a)+.2*sin(a)*s,.55+.3*sin(a),.75*cos(a));pts.append(q+n*.05);nrm.append(n)
+  fur(torso,shear,np.array(pts),np.array(nrm),.16,.08,1300,71,'Shearling',lean=V(0,-.15,0))
+  beard=hair_mat('Beard',(26,25,28),63,.3,.6)
+  surface(h,'Goatee',beard,lambda s,t:V(.12*t*sin(2*pi*s),.075+.075*t*cos(2*pi*s),.6+.035*(1-t*t)),24,8)
   bag=node('Satchel',torso,(1.414,-1.386,.68),.165)
   box(bag,rubber,(0,0,0),(.964,.916,.495),'Bag',.123)
   box(bag,edge,(0,.146,.26),(.9,.474,.104));box(bag,metal,(0,-.08,.339),(.17,.167,.06))
   tube(bag,edge,[(-.368,.316,0),(-.32,.704,0),(.306,.704,0),(.361,.316,0)],.048)
  if idx==4:
-  for i in range(14):
-   a=2*pi*i/14;lock(h,rubber,(.668*sin(a),1.13,.654*cos(a)),(.776*sin(a),.064+.14*cos(i*4),.716*cos(a)),.207)
   for i in range(3):ring(h,brass,(-.55,1.48,.618),.181-.049*i,.174-.044*i,.023)
   tube(h,brass,[(-.53,1.36,.582),(-.977,1.822,.202),(-.941,2.187,.088),(-.731,2.44,.039)],[.048,.124,.079,.003])
   for i in range(17):

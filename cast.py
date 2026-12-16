@@ -1,5 +1,6 @@
 from pathlib import Path
 exec(Path('build.py').read_text())
+exec(Path('hair.py').read_text())
 def tufts(parent,c,w,h,m,count,fur=False):
  pts=[];faces=[]
  for i in range(count):
@@ -43,8 +44,8 @@ def street(h):
   ell(h,metal,(s*.726,.421,.09),(.052,.066,.055))
  tube(h,rubber,[(-.11,.69,.68),(.11,.69,.71)],.042)
  tube(h,rubber,[(-.15,.296,.68),(0,.27,.69),(.134,.324,.682)],.021)
- ell(h,hair,(0,.989,-.107),(.831,.665,.789),'Hair')
- tufts(h,(0,1.196,.492),.728,.136,hair,65)
+ style={1:'rio',3:'vale',4:'rune',5:'nico',6:'jett'}.get(idx)
+ if style:groom(h,style)
  if idx==1:
   ell(h,accent,(0,1.347,-.04),(.866,.50,.802),'Cap')
   ell(h,accent,(0,1.257,.577),(.82,.061,.611),'Bill')
@@ -94,6 +95,7 @@ for idx,name,col in [(0,'Frost-Black',[42,44,50]),(0,'Frost-White',[218,218,214]
   box(shoulder,arm,(0,-.889,0),(.995,1.927,1.017),'Sleeve',.046,fabric if idx==0 else None)
   box(shoulder,rubber if idx in [0,2,4,7,8] else skin,(0,-1.94,0),(.96,.20,.957),'Cuff',.032)
   leg=node('Leg_'+tag,root,(side*.511,2,0));box(leg,denim,(0,-1,0),(.996,2,1),'Trouser',.041,plainleg if idx==0 else None)
+ if idx==0 and white:grip(shoulder)
  extras()
  if idx==0:winter_details()
  save(name)
