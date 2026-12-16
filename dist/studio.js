@@ -29,7 +29,7 @@ new ResizeObserver(resize).observe(canvas)
 function frame(i){
  view=i;controls.autoRotate=i===4;active('.rotate',i)
  let angle=[-.37,0,Math.PI,-.27,-.37][i]
- const center=solo?new T.Vector3(0,2.9,0):new T.Vector3(index?0:.18,i===3?4.59:index===8?3.37:3.01,0)
+ const center=solo?new T.Vector3(0,2.9,0):new T.Vector3(index||!white?0:.18,i===3?4.59:index===8?3.37:3.01,0)
  controls.target.copy(center);cam.position.copy(center).add(new T.Vector3(14*Math.sin(angle),i===3?.78:2.24,14*Math.cos(angle)))
  cam.zoom=i===3?2.13:solo?1.4:1;cam.updateProjectionMatrix();controls.update();dirty=true
 }
@@ -38,8 +38,8 @@ function gear(){
  shadow.visible=!solo
  for(const child of model.getObjectByName('Root').children)child.visible=child===board?!hidden:!solo
  if(board){
-  board.position.set(...(solo?[0,2.9,0]:[1.96,2.24,1.04]))
-  board.rotation.z=solo?0:-.19
+  if(solo){board.position.set(0,2.9,0);board.rotation.set(0,0,0)}
+  else pose(0)
  }
  $('#board').textContent=hidden?'Show board':'Hide board'
  $('#focus').textContent=solo?'View rider':'View deck'
@@ -56,8 +56,19 @@ function pose(t){
  model.getObjectByName('Head').rotation.set(mode===0?.05:0,mode===0?.22:mode===1?-.1*cycle:0,mode===2?-.06:0)
  for(let side of [-1,1]){
   let tag=side<0?'L':'R'
-  model.getObjectByName('Arm_'+tag).rotation.set(mode===1?.49*cycle*side:mode===2&&side<0?-2.36:0,0,mode===3?0:side*(mode===2&&side<0?.32:.067))
+  model.getObjectByName('Arm_'+tag).rotation.set(mode===1?(board&&white&&!hidden&&side>0?-.095*cycle:.49*cycle*side):mode===2&&side<0?-2.36:0,0,mode===3?0:side*(mode===2&&side<0?.32:.067))
   model.getObjectByName('Leg_'+tag).rotation.set(mode===1?-.42*cycle*side:0,0,mode===0?.062*side:0)
+ }
+ if(board&&!solo){
+  if(white){
+   const hand=model.getObjectByName('Arm_R')
+   board.position.copy(hand.localToWorld(new T.Vector3(.205,-1.65,.57)))
+   board.position.y=Math.max(2.26,board.position.y)
+   board.rotation.set(0,torso.rotation.y,-.145,'YXZ')
+  }else{
+   board.position.copy(torso.localToWorld(new T.Vector3(-.26,.89,-.88)))
+   board.rotation.set(0,Math.PI+torso.rotation.y,-.69,'YXZ')
+  }
  }
  dirty=true
 }
@@ -74,7 +85,16 @@ async function load(){
  if(rev!==serial)return
  if(model){scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}
  model=next;scene.add(model);board=model.getObjectByName('Snowboard')
- model.traverse(o=>{if(o.material?.map)o.material.map.anisotropy=4})
+ model.traverse(o=>{
+  if(o.material?.map)o.material.map.anisotropy=4
+  if(o.material?.name==='Mercury')o.material.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    float band=reflect(vec3(0.,0.,-1.),normal).x;
+    float streak=exp(-pow(abs(band-.52)*8.,2.))+.32*exp(-pow(abs(band+.38)*19.,2.));
+    outgoingLight+=vec3(.57,.63,.68)*streak;
+    #include <opaque_fragment>`)
+  }
+ })
  hidden=solo=false;resize();gear();pose(0);frame(0);$('#status').hidden=true
  }catch(e){$('#status').textContent='Model unavailable. Reload to retry.';console.error(e)}
 }

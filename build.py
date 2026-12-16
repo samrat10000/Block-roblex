@@ -83,6 +83,7 @@ def textile(kind,col,seed):
  if kind=='lens':
   l=.46+.38*a+.53*np.exp(-((a-.77)/.09)**2)+.21*np.exp(-((a-.23)/.18)**2)-.22*t+.007*n
   l+=.27*np.exp(-((a-.705)/.011)**2)+.08*np.sin(5*a)
+ if idx==0 and kind in ["body","arm","plain"] and seed in [3,5,7]:l=np.asarray(quilting(col,seed))[:,:,0]/col[0]
  img=Image.fromarray(np.clip(l[:,:,None]*np.array(col),0,255).astype('uint8'));d=ImageDraw.Draw(img)
  ink=(30,34,39);thread=(163,166,168);silver=(203,203,194)
  def seam(p):
@@ -93,23 +94,19 @@ def textile(kind,col,seed):
    seam([(256+s*20,0),(256+s*20,768)])
   d.rectangle((246,0,266,768),fill=ink)
   for j in range(0,768,9):d.line((250,j,262,j+3),fill=silver,width=4)
-  d.rounded_rectangle((319,268,456,312),5,fill=ink);d.text((334,273),'BLK / 02',font=font(24),fill='white')
+  if idx!=0:d.rounded_rectangle((319,268,456,312),5,fill=ink);d.text((334,273),'BLK / 02',font=font(24),fill='white')
  if kind=='arm' and idx in [0,2,3,6]:
   for j in [194,385,578]:
    for i in range(0,512,11):d.line((i,j,i+5,j),fill=thread,width=2)
-  d.rectangle((0,649,512,718),fill=ink if sum(col)>400 else (220,219,208))
-  d.line((0,729,512,729),fill=ink,width=9)
+  if idx!=0:d.rectangle((0,649,512,718),fill=ink if sum(col)>400 else (220,219,208))
+  if idx!=0:d.line((0,729,512,729),fill=ink,width=9)
  if kind=='jeans':
   seam([(23,0),(26,722)]);seam([(487,0),(492,722)]);seam([(24,166),(156,136),(190,32)])
   for j in [665,684,700]:seam([(0,j),(512,j-8)])
   d.rectangle((0,716,512,768),fill=(23,23,25));d.rectangle((0,746,512,758),fill=(129,123,109))
  if kind=='deck':
-  for i in range(74 if white else 0):
-   q=random.randrange(512);b=random.randrange(768)
-   for k in range(15):
-    h=q+random.randrange(-53,54);v=b+random.randrange(-28,28);d.line((q,b,h,v),fill=ink if white else thread,width=random.randrange(1,5));q,b=h,v
   if white:
-   d.rectangle((165,246,347,518),fill=ink);d.text((176,330),'02',font=font(124),fill='white')
+   iceprint(d)
   else:
    for i in range(17):
     d.line([(24,472+8*i),(156,290+9*i),(259,405+5*i),(360,255+8*i),(502,381+9*i)],fill=(171+i*4,181+i*3,199+i*3),width=3)
@@ -123,12 +120,16 @@ def font(n):
   except OSError:pass
  return ImageFont.load_default(size=n)
 def deck(root):
- b=node('Snowboard',root,(1.96,2.24,1.04),-.19)
+ b=node('Snowboard',root,(1.73,2.28,.57) if white else (-.26,3.89,-.88),-.145 if white else .69)
  art=mat('Deck print',textile('deck',[215,215,207] if white else [37,41,46],17))
  def shape(s,t):
   y=2*t-1;return V((s-.5)*1.04*(max(.001,1-(max(abs(y)-.77,0)/.23)**2))**.5,2.22*y,+.19*(max(0,abs(y)-.66)/.34)**2)
- for m,z in [(art,.04),(rubber,-.04)]:surface(b,'Laminated deck',m,lambda s,t:shape(s,t)+V(0,0,z),6,60)
- for side in [0,1]:tube(b,edge,[shape(side,t) for t in np.linspace(0,1,75)],.042)
+ if not white:nodes[b]["rotation"]=[-sin(.69/2),cos(.69/2),0,0]
+ for m,z in [(art,.04),(art,-.04)]:surface(b,'Laminated deck',m,lambda s,t:shape(s,t)+V(0,0,z),6,60)
+ for side in [0,1]:
+  tube(b,edge,[shape(side,t) for t in np.linspace(0,1,75)],.042)
+  tube(b,edge,[shape(s,side) for s in [0.,1.]],.042)
+  tube(b,metal,[shape(side,t)+V(0,0,.038) for t in np.linspace(0,1,75)],.009)
 
  for sign in [-1,1]:
   anchor=node('Binding',b,(0,sign*.87,.056),.16*sign)

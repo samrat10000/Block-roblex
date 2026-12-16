@@ -19,3 +19,6 @@ Read REFERENCE.md for the ten looks. details.py holds the accessory recipes and 
 ## Review
 Inspect both sides and back. Confirm that the visor clears the mask, deck artwork reads upright, the snowboard has two bindings and no wheels or trucks, no scarf fringe floats away and cuffs stay aligned during Stride and Salute. Inspect at phone size and close range. Check that a color change updates the actual GLB download. Report any remaining clipping. The walk and pose examples use node rotations in studio.js. For Roblox Studio, create and validate the required rig in Roblox separately before promising gameplay compatibility.
 
+
+## Winter collection
+Read REVIEW.md before changing Frost. Keep frost.py alongside cast.py. Run python -B cast.py Frost-Black Frost-White then python -B package.py. Check both carries during walk and after leaving deck view. Keep two bindings, no wheels. The visor highlight and carry motion in dist/studio.js are viewer effects.
