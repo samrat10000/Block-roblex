@@ -1,0 +1,92 @@
+[
+  {
+    "model": "Vale",
+    "file": "references/image(8).webp",
+    "sha256": "a66c6f4bffd54b0c17aa33dff825e5b3ab7dd6b310eb725642c40d99ea83d0fc",
+    "shape": "Tall asymmetric branches over low dark fringe and long side hair",
+    "detail": "Cuffed blue knit, silver necklace and loose hip chain, slate outerwear",
+    "source": "https://in.pinterest.com/pin/717761259397867120/",
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Nico",
+    "file": "references/image(9).webp",
+    "sha256": "3234ea6c2582d3d7798d7c0a0ee3dc13fc3034c70ef830f0e3928abfcdcf1c9e",
+    "shape": "White cap, black headphones, open mouth",
+    "detail": "High contrast tie, shirt collar, watch",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Rio",
+    "file": "references/image(10).webp",
+    "sha256": "d31f4ce640a32fec1ebb4cad721d0cdb9bec46bf7f4ccb246e831cae2a144f77",
+    "shape": "Blond locks under red brim",
+    "detail": "Blue collegiate top, pendant, red waist, denim hardware",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Ash",
+    "file": "references/image(20261216-060947).webp",
+    "sha256": "0c72b29973011057d4f10af5e36501a8de88bae3dd459f3cc7d9c5e377e0375a",
+    "shape": "Deep shadow below a hood and bill",
+    "detail": "Crimson baffles, cream original lettering, lock hanging at the hip",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Jett",
+    "file": "references/image(20261216-061007).webp",
+    "sha256": "64965dccbf542bfe8414c70714904a4d3f5103383d64e9ca4467963a2210f934",
+    "shape": "Raised hair, shades, fur collar, bag",
+    "detail": "Distressed charcoal fabric and metal clasp",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Frost-Black",
+    "file": "references/image(20261216-061242).webp",
+    "sha256": "1f345bf56867edb7470cc7c930e2d77954c70aa30cca765ba009d5e47b32ab9e",
+    "shape": "Ear flaps, fur, curved lens, wrapped neck",
+    "detail": "Narrow bright cuffs, knit ribbing, long dark snowboard",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Frost-White",
+    "file": "references/image(20261216-061253).webp",
+    "sha256": "f166c9b68f8c125faa1ef199ea76172c2d80c88285c7a373f8c686095a04c6d7",
+    "shape": "Hood surrounding the visor, tasseled scarf, wide deck",
+    "detail": "Webbing and hardware, pale clothing, black ink art",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Rune",
+    "file": "references/image(20261216-061304).webp",
+    "sha256": "cb9660e848c132e8f6b36798c9afae674bffe5827d0adc3b1458be2cfd187b59",
+    "shape": "Wide hat with feather, poncho with uneven hem",
+    "detail": "Dark brass, black layers, subdued palette",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Orbit",
+    "file": "references/image(20261216-061314).webp",
+    "sha256": "008f99661a2383869c8d39d98839bcdc0ab0be5e6b2883d5261e9300a5677dd3",
+    "shape": "Floating ring, round faceplate, broad cuffs",
+    "detail": "Rose ceramic, white linked symbol, panel lines",
+    "source": null,
+    "origin": "Sam upload"
+  },
+  {
+    "model": "Hollow",
+    "file": "references/image(20261216-061355).webp",
+    "sha256": "5dc369b779a09d0b6ca82d83beef08db5f771e2ddf212395fa0bbce39bf8304d",
+    "shape": "Forked horns, projecting skull, trailing cloth",
+    "detail": "Hollow sockets, warm bone, wraps and brass pendant",
+    "source": null,
+    "origin": "Sam upload"
+  }
+]
