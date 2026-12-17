@@ -22,4 +22,14 @@ The pin credits 1MRA4N for the avatar and @scythez.v2 for the edit. Source https
 
 
 ## B10 Veil
-[Supplied image](dist/references/Veil.webp) · AB62FB, marked @k4tliie. No external URL supplied for this image. The five effects and the name are original interpretations. Void eclipse frames the hood, Crystal orbit surrounds the body with seven shards, Chain seals extend the cuff motif, Storm surge emits palm arcs and Ascension combines them in ember red.
+[Supplied image](dist/references/Veil.webp) · AB62FB, marked @k4tliie. No external URL supplied for this image. The six effects and the name are original interpretations. Void eclipse frames the hood, Crystal orbit surrounds the body with seven shards, Chain seals extend the cuff motif, Storm surge emits palm arcs and Ascension combines them in ember red.
+
+## Veil power study
+Rage aura combines a blue rising field, springing palm trails, forked discharges and ground recoil. Ascension uses the same buildup with the red seals and shards. Test in Relaxed with walk stopped to see the head dip and recoil. Other poses and walk override the gesture. Replay restarts the effect. Power off restores the original lighting.
+
+- [Pinterest study of blue arcs and ground impact](https://in.pinterest.com/pin/1096556209248982442/)
+- [Pinterest silhouette and bright taper study](https://in.pinterest.com/pin/1054264594022046119/)
+- [Real Time VFX aura reference](https://realtimevfx.com/t/dragon-ball-z-aura/14330)
+- [Procedural lightning construction](https://soyouwannagame.dev/watch/lightning-bolt)
+
+The runtime builds the visuals procedurally in dist/energy.js and dist/veil-fx.js. No external artwork is loaded. These are viewer effects. The neutral GLB remains reusable.
