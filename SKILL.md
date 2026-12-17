@@ -25,3 +25,11 @@ Read REVIEW.md before changing Frost. Keep frost.py alongside cast.py. Run pytho
 
 ## Veil
 Build Veil separately with python -B veil.py and run python -B package.py. Use dist/references/Veil.webp for the three-quarter view. Preserve the crossed chain on screen left, single long scarf panel on screen right and hidden face. The rear pleat and pockets are inferred. The same rigid pivots support existing poses. Keep Palm_L, Palm_R, Heart and Brow on their owning parts. The GLB uses indexed geometry. The visual powers run in dist/veil-fx.js. They need a separate implementation for Roblox Studio. Verify that switching powers and characters clears lights, restores the root position and keeps the floor seal flat.
+
+## Fight actions
+
+All 10 characters share the rigid movement library in dist/combat.js. Use the Fight selector, leave Loop enabled for repeated inspection and choose quarter speed for contact checks. Dragging the timeline samples the body and impact trails at that timestamp. Veil's ambient energy has its own clock, paused with playback. Frost's board is stowed during action preview. Motion is viewer-side, independent of GLB mesh data.
+
+Start new moves from guard. Author a distinct load, fast extension, short impact hold and a slower return. Record hit time with limb index 0 or 1 for arms, 2 or 3 for legs or 4 for a floor impact. Use ascending seconds and radians. Key full turns continuously when chaining. Avoid adding a duplicate key inside the automatic 84 ms contact hold. Run node test-combat.mjs from this folder and python -B package.py. Visually inspect the lead foot and scarf from the side.
+
+Reference for timing and pose design: https://github.com/flossbud/sakurai-game-design/blob/main/episodes/transcripts/036-breaking-down-attack-animations.md

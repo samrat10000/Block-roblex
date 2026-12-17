@@ -1,0 +1,28 @@
+// Run with node test-combat.mjs. Uses the studio's bundled Three module.
+import * as T from './dist/three.module.min.js'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const source=readFileSync('dist/combat.js','utf8').replace("'three'",JSON.stringify(new URL('./dist/three.module.min.js',import.meta.url).href))
+const {moves,fighter}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
+const scene=new T.Scene(),camera=new T.OrthographicCamera()
+let samples=0
+for(const file of ['Veil','Frost-White','Hollow']){
+ const buffer=readFileSync('dist/'+file+'.glb')
+ const gltf=JSON.parse(buffer.subarray(20,20+buffer.readUInt32LE(12)))
+ const objs=gltf.nodes.map(n=>{const o=new T.Group();o.name=n.name;o.position.fromArray(n.translation);return o})
+ const pivots=['Root','Torso','Head','Arm_L','Arm_R','Leg_L','Leg_R']
+ gltf.nodes.forEach((n,i)=>n.children?.forEach(j=>{if(pivots.includes(objs[j].name))objs[i].add(objs[j])}))
+ const model=objs[0],f=fighter(model,scene,camera)
+ for(const m of moves){
+  for(let i=1;i<m.frames.length;i++)assert(m.frames[i][0]>m.frames[i-1][0])
+  for(let i=0;i<=Math.ceil(60*m.duration);i++){
+   f.draw(m,Math.min(i/60,m.duration),0x11aaff)
+   model.updateMatrixWorld(true)
+   for(const p of pivots)assert(model.getObjectByName(p).matrixWorld.elements.every(Number.isFinite))
+   scene.traverse(o=>{if(o.visible&&o.geometry)assert(o.geometry.attributes.position.array.every(Number.isFinite))})
+   samples++
+  }
+ }
+ f.dispose();assert.equal(scene.children.length,0);assert.equal(model.position.length(),0)
+}
+console.log(moves.length,'actions,',samples,'samples passed')

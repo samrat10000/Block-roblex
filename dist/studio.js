@@ -1,3 +1,5 @@
+import {fighter,moves} from './combat.js'
+let fight
 import {awaken} from './veil-fx.js'
 let fx
 import * as T from 'three'
@@ -24,14 +26,15 @@ function active(selector,i){document.querySelectorAll(selector+' button').forEac
 function resize(){
  const w=canvas.clientWidth,h=canvas.clientHeight,a=w/h
  gl.setSize(w,h,false)
- const size=Math.max(fx?9.14:index===8?8.48:index===3?7.94:7.33,(fx?8.38:5.96)/a)*(innerWidth>620&&innerWidth<=980?1.21:1)
+ const size=Math.max(fight?9.74:fx?9.14:index===8?8.48:index===3?7.94:7.33,(fight?8.56:fx?8.38:5.96)/a)*(innerWidth>620&&innerWidth<=980?1.21:1)
  cam.top=size/2;cam.bottom=-cam.top;cam.right=size*a/2;cam.left=-cam.right;cam.updateProjectionMatrix();dirty=true
 }
 new ResizeObserver(resize).observe(canvas)
 function frame(i){
  view=i;controls.autoRotate=i===4;active('.rotate',i)
- let angle=[index===9?.36:-.37,0,Math.PI,-.27,-.37][i]
- const center=solo?new T.Vector3(0,2.9,0):new T.Vector3(index||!white?0:.18,i===3?4.59:fx?3.47:index===8?3.37:3.01,0)
+ let angle=[fight?.89:index===9?.36:-.37,0,Math.PI,-.27,-.37][i]
+ const center=solo?new T.Vector3(0,2.9,0):new T.Vector3(index||!white?0:.18,i===3?4.59:fight?3.48:fx?3.47:index===8?3.37:3.01,0)
+ if(fight)center.z=.53
  controls.target.copy(center);cam.position.copy(center).add(new T.Vector3(14*Math.sin(angle),i===3?.78:2.24,14*Math.cos(angle)))
  cam.zoom=i===3?2.13:solo?1.4:1;cam.updateProjectionMatrix();controls.update();dirty=true
 }
@@ -76,6 +79,7 @@ function pose(t){
 }
 function stop(){walking=false;$('#walk').textContent='Play walk';pose(0)}
 async function load(){
+ endFight();$('#combat').hidden=true
  fx?.dispose();fx=null;scene.background=null;$('#power').selectedIndex=0;$('#replay').hidden=$('#power').hidden=true;document.body.classList.remove('awake')
  const rev=++serial,name=names[index],file=name+(index?'':white?'-White':'-Black')+'.glb'
  $('#status').hidden=false;$('#download').href=file;$('#download').download=file
@@ -87,7 +91,7 @@ async function load(){
  let next=(await new GLTFLoader().loadAsync(file)).scene
  if(rev!==serial)return
  if(model){scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}
- $('#power').selectedIndex=0;$('#power').hidden=index!==9;model=next;scene.add(model);board=model.getObjectByName('Snowboard')
+ $('#power').selectedIndex=0;$('#power').hidden=index!==9;$('#combat').hidden=false;model=next;scene.add(model);board=model.getObjectByName('Snowboard')
  model.traverse(o=>{
   if(o.material?.map)o.material.map.anisotropy=4
   if(o.material?.name==='Mercury')o.material.onBeforeCompile=shader=>{
@@ -106,15 +110,66 @@ document.querySelectorAll('.modes button').forEach((b,i)=>b.onclick=()=>{white=!
 document.querySelectorAll('.rotate button').forEach((b,i)=>b.onclick=()=>frame(i))
 $('#board').onclick=()=>{if(solo){solo=false;frame(0)}hidden=!hidden;gear()}
 $('#focus').onclick=()=>{solo=!solo;hidden=false;stop();gear();frame(0)}
-$('.tools select').onchange=stop
-$('#walk').onclick=()=>{if(walking)stop();else{walking=true;$('#walk').textContent='Stop walk'}}
 $('#notes').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
 controls.addEventListener('change',()=>dirty=true)
 controls.addEventListener('start',()=>{controls.autoRotate=false;active('.rotate',-1)})
+const picker=$('#action'),transport=$('#transport'),seek=$('#seek'),play=$('#playMove')
+for(const [i,m] of moves.entries())picker.add(new Option(m.name,String(i)))
+let fxTime=0,previousFrame=null
+let elapsed=0,lastTick=null,running=false,move,wasHidden=false
+function syncMove(){
+ play.textContent=running?'Pause':elapsed>=move.duration?'Replay':'Play'
+ seek.value=elapsed
+ $('#readout').textContent=elapsed.toFixed(2)+' / '+move.duration.toFixed(2)+' s'
+}
+function endFight(){
+ if(!fight)return
+ fight.dispose();fight=null;running=false;transport.hidden=true;picker.value=''
+ hidden=wasHidden;$('#board').disabled=$('#focus').disabled=false
+ gear();pose(0);resize();frame(0)
+}
+picker.onchange=()=>{
+ if(!model||picker.value===''){endFight();return}
+ if(!fight){
+  stop();wasHidden=hidden;solo=false;hidden=true;gear()
+  $('#board').disabled=$('#focus').disabled=true
+  fight=fighter(model,scene,cam)
+ }
+ move=moves[+picker.value];elapsed=0;lastTick=null;running=true
+ transport.hidden=false;seek.max=move.duration;syncMove();resize();frame(0)
+}
+play.onclick=()=>{
+ if(elapsed>=move.duration)elapsed=0
+ running=!running;lastTick=null;syncMove()
+}
+seek.oninput=()=>{running=false;elapsed=+seek.value;syncMove();dirty=true}
+$('#resetMove').onclick=()=>{elapsed=0;running=true;lastTick=null;syncMove()}
+$('.tools select').onchange=()=>{endFight();stop()}
+$('#walk').onclick=()=>{endFight();if(walking)stop();else{walking=true;$('#walk').textContent='Stop walk'}}
 resize();frame(0);load()
-gl.setAnimationLoop(t=>{if(walking)pose(t/1000);if(fx){fx.update(t/1000,!walking&&!$(".tools select").selectedIndex);dirty=true}if(controls.autoRotate)controls.update();if(dirty){gl.render(scene,cam);dirty=false}})
-
-
+gl.setAnimationLoop(ms=>{
+ if(walking)pose(ms/1000)
+ if(fight){
+  if(running){
+   if(lastTick!==null)elapsed+=Math.min(.1,(ms-lastTick)/1000)*Number($('#rate').value)
+   lastTick=ms
+   if(elapsed>=move.duration){
+    if($('#repeat').checked)elapsed%=move.duration
+    else{running=false;elapsed=move.duration}
+   }
+   syncMove();dirty=true
+  }
+  if(running||dirty||controls.autoRotate||fx)fight.draw(move,elapsed,[0x335ffc,0x9862ff,0x6bd6ff,0xffcf75,0xb2ebff,0xff794b,0x58afff][$('#power').selectedIndex])
+  if(running)dirty=true
+ }
+ const dt=previousFrame===null?0:Math.min(.1,(ms-previousFrame)/1000)
+ previousFrame=ms
+ if(fx){
+  fxTime+=dt*(fight?(running?Number($('#rate').value):0):1)
+  fx.update(fxTime,!walking&&!fight&&!$('.tools select').selectedIndex,!!fight);dirty=true}
+ if(controls.autoRotate)controls.update()
+ if(dirty){gl.render(scene,cam);dirty=false}
+})
 const gallery=$('#gallery')
 $('#dismiss').onclick=()=>gallery.close()
 $('#refs').onclick=async()=>{

@@ -166,13 +166,13 @@ export function energy(group,model,cam,mode,hue){
   })
  }
  let start
- return (clock,locators,allowPose)=>{
+ return (clock,locators,allowPose,fighting)=>{
   if(start===undefined)start=clock
   const t=clock-start,charge=smooth(t,0,1.25),release=smooth(t,1.22,1.58)
   const kick=Math.max(0,t-1.22),snap=Math.sin(kick*10)*Math.exp(-kick*3.6)
   const hold=1+.063*Math.sin(t*4.5)+.033*Math.cos(t*9.1)
   const strength=.29*charge+.71*release*hold+.51*snap
-  root.position.y=release*(.37+.083*Math.sin(t*2.7))+.24*snap
+  if(!fighting)root.position.y=release*(.37+.083*Math.sin(t*2.7))+.24*snap
   if(allowPose){
    head.rotation.x=.075+.42*charge-.61*release-.25*snap
    torso.rotation.x=.12*(charge-release)-.068*snap
@@ -180,7 +180,7 @@ export function energy(group,model,cam,mode,hue){
     arm.rotation.z=(i?1:-1)*(.08+.045*charge+.223*release+.28*snap+.022*Math.sin(3*t))
     arm.rotation.x=-.43*charge+.28*release+.068*Math.cos(t*3)
    })
-  }else torso.rotation.x=0
+  }else if(!fighting)torso.rotation.x=0
   cam.getWorldDirection(view)
   body.rotation.y=Math.atan2(-view.x,-view.z)
   const P=locators.map(o=>o.getWorldPosition(V()))

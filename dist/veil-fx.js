@@ -59,8 +59,8 @@ export function awaken(scene,model,mode,cam){
   }
  }
  return {
-  update(clock,allowPose){
-   const {t,P,power,release}=evolve(clock,sockets,allowPose)
+  update(clock,allowPose,fighting){
+   const {t,P,power,release}=evolve(clock,sockets,allowPose,fighting)
    glow.opacity=power;glow.transparent=true
    point.position.copy(P[2]).add(V(.32*Math.sin(t),-.34,1));point.intensity=power*(2.4+.45*Math.sin(t*4))
    dust.forEach((o,i)=>{let a=i*2.4+t*.28,r=(1.68+.92*Math.sin(i*7))*(.72+.42*release),y=(i*.62+t*(1.01+.73*Math.sin(i)))%6;o.position.set(r*Math.sin(a),y,r*Math.cos(a));o.scale.set(.63,1.7+Math.sin(i),.63).multiplyScalar(power*Math.sin(pi*y/6))})
