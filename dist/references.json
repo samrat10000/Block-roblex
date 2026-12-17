@@ -1,5 +1,14 @@
 [
   {
+    "model": "Veil",
+    "file": "references/Veil.webp",
+    "sha256": "d93ce17982cdf9717b28445dddc0868a2a7e0d6c1d4a39d220f7792ba8182a8e",
+    "shape": "Offset slate hood, ivory fringe concealing the face, high wrapped collar",
+    "detail": "Crossed chain on the left sleeve, four studs per cuff, a single long scarf panel and faded black jeans",
+    "origin": "Sam upload",
+    "source": "references/Veil.webp"
+  },
+  {
     "model": "Vale",
     "file": "references/image(8).webp",
     "sha256": "a66c6f4bffd54b0c17aa33dff825e5b3ab7dd6b310eb725642c40d99ea83d0fc",

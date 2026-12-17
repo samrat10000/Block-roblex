@@ -22,3 +22,6 @@ Inspect both sides and back. Confirm that the visor clears the mask, deck artwor
 
 ## Winter collection
 Read REVIEW.md before changing Frost. Keep frost.py alongside cast.py. Run python -B cast.py Frost-Black Frost-White then python -B package.py. Check both carries during walk and after leaving deck view. Keep two bindings, no wheels. The visor highlight and carry motion in dist/studio.js are viewer effects.
+
+## Veil
+Build Veil separately with python -B veil.py and run python -B package.py. Use dist/references/Veil.webp for the three-quarter view. Preserve the crossed chain on screen left, single long scarf panel on screen right and hidden face. The rear pleat and pockets are inferred. The same rigid pivots support existing poses. Keep Palm_L, Palm_R, Heart and Brow on their owning parts. The GLB uses indexed geometry. The visual powers run in dist/veil-fx.js. They need a separate implementation for Roblox Studio. Verify that switching powers and characters clears lights, restores the root position and keeps the floor seal flat.

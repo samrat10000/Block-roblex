@@ -26,6 +26,15 @@ def mesh(parent,name,m,p,faces,uv=None,smooth=True):
  if smooth:
   normal=np.zeros_like(p,dtype=float)
   for k in range(3):np.add.at(normal,f[:,k],n)
+  if globals().get("indexed_meshes",False):
+   normal/=np.maximum(1e-10,np.linalg.norm(normal,axis=1)[:,None])
+   at=dict(POSITION=acc(p),NORMAL=acc(normal))
+   if uv is not None:at.update(TEXCOORD_0=acc(uv))
+   assert len(p)<65536
+   access.append(dict(bufferView=blob(f.astype("<u2").tobytes()),count=f.size,componentType=5123,type="SCALAR"))
+   nodes[node(name,parent)]["mesh"]=len(meshes)
+   meshes.append(dict(name=name,primitives=[dict(attributes=at,indices=len(access)-1,material=m)]))
+   return
   n=normal[f.flatten()]
  else:n=n.repeat(3,axis=0)
  n/=np.maximum(1e-10,np.linalg.norm(n,axis=1)[:,None])

@@ -5,7 +5,7 @@ import check
 from PIL import Image
 root=Path('dist')
 catalog=json.loads((root/'references.json').read_text('utf8'))
-assert len(catalog)==10
+assert len(catalog)==11
 for entry in catalog:
  image=root/entry['file']
  Image.open(image).verify()

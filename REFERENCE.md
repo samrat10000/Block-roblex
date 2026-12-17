@@ -20,3 +20,6 @@ Compare the reference crop with front and quarter views at matched head size. Ra
 
 The pin credits 1MRA4N for the avatar and @scythez.v2 for the edit. Source https://in.pinterest.com/pin/717761259397867120/
 
+
+## B10 Veil
+[Supplied image](dist/references/Veil.webp) · AB62FB, marked @k4tliie. No external URL supplied for this image. The five effects and the name are original interpretations. Void eclipse frames the hood, Crystal orbit surrounds the body with seven shards, Chain seals extend the cuff motif, Storm surge emits palm arcs and Ascension combines them in ember red.
