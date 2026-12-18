@@ -1,11 +1,12 @@
 import * as T from 'three'
+import {expand} from './actions.js'
 export const moves=[]
 // Seconds, forward travel, lift, twist, lean, shoulder pitches, hip pitches,
 // heading, bank and arm spread. Positive pitch takes the fist backwards.
 const guard=[0,0,0,.24,.06,-.95,-.69,-.16,.16,0,0,.1]
 function move(name,duration,hits,...keys){
  const frames=[guard,...keys,[duration,...guard.slice(1)]]
- for(const row of frames){row[9]??=0;row[10]??=0;row[11]??=.1}
+ for(const row of frames){row[9]??=0;row[10]??=0;row[11]??=.1;row[12]??=0}
  for(const [t] of hits){
   const i=frames.findIndex(k=>k[0]===t)
   if(i<0)throw Error(name)
@@ -86,6 +87,8 @@ function sequence(name,ids){
 sequence('Rush combo',[0,1,2])
 sequence('Counter combo',[8,5,9])
 sequence('Final awakening',[4,0,1,2,3,9,7,6])
+moves.forEach((m,i)=>m.group=i<10?'Originals':'Sequences')
+expand(moves,move,sequence)
 export function fighter(model,scene,camera){
  const get=n=>model.getObjectByName(n)
  const root=get('Root'),body=get('Torso'),head=get('Head')
@@ -125,7 +128,7 @@ export function fighter(model,scene,camera){
  const scarf=get('Scarf')
  const bend=new T.Vector3()
  function apply(keys,t){
-  const [,z,y,twist,pitch,l,r,lk,rk,yaw,roll,spread]=sample(keys,t)
+  const [,z,y,twist,pitch,l,r,lk,rk,yaw,roll,spread,x]=sample(keys,t)
   const prev=sample(keys,t-.068)
   const drive=twist-prev[3],lean=pitch-prev[4]
   // Plant alternating supports through short strikes. Release the plant in flight.
@@ -137,7 +140,7 @@ export function fighter(model,scene,camera){
   limbs[2].rotation.set(left,0,-stride);limbs[3].rotation.set(right,0,stride)
   const foot=a=>2-2*Math.cos(a)*Math.cos(stride)-.5*(Math.abs(Math.sin(a))+Math.abs(Math.cos(a)*Math.sin(stride)))
   const offset=Math.min(foot(left),foot(right))
-  root.position.set(0,y-offset*(1-T.MathUtils.smoothstep(y,0,.32)),z)
+  root.position.set(x,y-offset*(1-T.MathUtils.smoothstep(y,0,.32)),z)
   root.rotation.y=yaw
   body.rotation.set(pitch,twist,roll,'YXZ')
   // The torso's local bottom remains seated between the leg pivots.

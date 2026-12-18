@@ -3,8 +3,18 @@ import * as T from './dist/three.module.min.js'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const source=readFileSync('dist/combat.js','utf8').replace("'three'",JSON.stringify(new URL('./dist/three.module.min.js',import.meta.url).href))
-const {moves,fighter}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
+const loaded=source.replace("'./actions.js'",JSON.stringify(new URL('./dist/actions.js',import.meta.url).href))
+const {moves,fighter}=await import('data:text/javascript;base64,'+Buffer.from(loaded).toString('base64'))
 const scene=new T.Scene(),camera=new T.OrthographicCamera()
+assert(moves.length>=100)
+assert.equal(new Set(moves.map(m=>m.name)).size,moves.length)
+assert.equal(new Set(moves.map(m=>JSON.stringify(m.frames))).size,moves.length)
+for(const m of moves){
+ assert(m.group && m.duration===m.frames.at(-1)[0],m.name)
+ assert(m.frames.every(k=>k.length===13&&k.every(Number.isFinite)),m.name)
+ for(const [t,id] of m.hits)assert([0,1,2,3,4].includes(id)&&m.frames.some(k=>k[0]===t),m.name)
+ assert(Math.abs(Math.sin(m.frames.at(-1)[9]/2))<1e-6,m.name)
+}
 let samples=0
 for(const file of JSON.parse(readFileSync('dist/references.json','utf8')).map(x=>x.model)){
  const buffer=readFileSync('dist/'+file+'.glb')

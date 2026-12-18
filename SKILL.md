@@ -28,6 +28,8 @@ Build Veil separately with python -B veil.py and run python -B package.py. Use d
 
 ## Fight actions
 
+For new actions, read [ACTIONS.md](dist/ACTIONS.md) and extend dist/actions.js. The initial catalog has 70 individual actions and 30 sequences.
+
 All 10 characters share the rigid movement library in dist/combat.js. Use the Fight selector, leave Loop enabled for repeated inspection and choose quarter speed for contact checks. Dragging the timeline samples the body and impact trails at that timestamp. Veil's ambient energy has its own clock, paused with playback. Frost's board is stowed during action preview. Motion is viewer-side, independent of GLB mesh data.
 
 Start new moves from guard. Author a distinct load, fast extension, short impact hold and a slower return. Record hit time with limb index 0 or 1 for arms, 2 or 3 for legs or 4 for a floor impact. Use ascending seconds and radians. Key full turns continuously when chaining. Avoid adding a duplicate key inside the automatic 84 ms contact hold. Run node test-combat.mjs from this folder and python -B package.py. Visually inspect the lead foot and scarf from the side.

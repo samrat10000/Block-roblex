@@ -153,7 +153,31 @@ $('#notes').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialo
 controls.addEventListener('change',()=>dirty=true)
 controls.addEventListener('start',()=>{controls.autoRotate=false;active('.rotate',-1)})
 const picker=$('#action'),transport=$('#transport'),seek=$('#seek'),play=$('#playMove')
-for(const [i,m] of moves.entries())picker.add(new Option(m.name,String(i)))
+const family=$('#family'),ordinal=$('#ordinal')
+const groups=[...new Set(moves.map(m=>m.group))]
+family.add(new Option('All actions ('+moves.length+')',''))
+for(const g of groups)family.add(new Option(g+' ('+moves.filter(m=>m.group===g).length+')',g))
+function populate(){
+ picker.length=1
+ for(const g of groups){
+  if(family.value&&g!==family.value)continue
+  const section=document.createElement('optgroup')
+  section.label=g
+  moves.forEach((m,i)=>{if(m.group===g)section.append(new Option(m.name,String(i)))})
+  picker.append(section)
+ }
+ countAction()
+}
+function countAction(){ordinal.textContent=picker.selectedIndex+' / '+(picker.length-1)}
+populate()
+family.onchange=()=>{populate();picker.selectedIndex=1;picker.onchange()}
+for(const [id,delta] of [['#prev',-1],['#next',1]]){
+ $(id).onclick=()=>{
+  const n=picker.length-1
+  picker.selectedIndex=1+((picker.selectedIndex|| (delta<0?1:n))-1+delta+n)%n
+  picker.onchange()
+ }
+}
 let fxTime=0,previousFrame=null
 let elapsed=0,lastTick=null,running=false,move,wasHidden=false
 function syncMove(){
@@ -163,11 +187,12 @@ function syncMove(){
 }
 function endFight(){
  if(!fight)return
- fight.dispose();fight=null;running=false;transport.hidden=true;picker.value=''
+ fight.dispose();fight=null;running=false;transport.hidden=true;picker.value='';countAction()
  hidden=wasHidden;$('#board').disabled=$('#focus').disabled=false
  gear();pose(0);resize();frame(0)
 }
 picker.onchange=()=>{
+ countAction()
  if(!model||picker.value===''){endFight();return}
  if(!fight){
   stop();wasHidden=hidden;solo=false;hidden=true;gear()
