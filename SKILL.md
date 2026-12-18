@@ -33,3 +33,7 @@ All 10 characters share the rigid movement library in dist/combat.js. Use the Fi
 Start new moves from guard. Author a distinct load, fast extension, short impact hold and a slower return. Record hit time with limb index 0 or 1 for arms, 2 or 3 for legs or 4 for a floor impact. Use ascending seconds and radians. Key full turns continuously when chaining. Avoid adding a duplicate key inside the automatic 84 ms contact hold. Run node test-combat.mjs from this folder and python -B package.py. Visually inspect the lead foot and scarf from the side.
 
 Reference for timing and pose design: https://github.com/flossbud/sakurai-game-design/blob/main/episodes/transcripts/036-breaking-down-attack-animations.md
+
+### Checking combat motion
+
+Run `node test-combat.mjs` after changing rig pivots or clips. It checks every model in the reference manifest at 60 samples per second for finite transforms, waist alignment and cleanup. In the viewer pause Meteor smash at 1.15 and 1.28 seconds. Check the waist seam, fist clearance, contact shadows and debris from the side. Check a spinning kick in slow motion, then return to a neutral pose. Keep effects deterministic when scrubbing. The viewer computes motion and effects at runtime, so exporting a GLB alone does not transfer them.

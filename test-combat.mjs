@@ -6,7 +6,7 @@ const source=readFileSync('dist/combat.js','utf8').replace("'three'",JSON.string
 const {moves,fighter}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
 const scene=new T.Scene(),camera=new T.OrthographicCamera()
 let samples=0
-for(const file of ['Veil','Frost-White','Hollow']){
+for(const file of JSON.parse(readFileSync('dist/references.json','utf8')).map(x=>x.model)){
  const buffer=readFileSync('dist/'+file+'.glb')
  const gltf=JSON.parse(buffer.subarray(20,20+buffer.readUInt32LE(12)))
  const objs=gltf.nodes.map(n=>{const o=new T.Group();o.name=n.name;o.position.fromArray(n.translation);return o})
@@ -18,11 +18,16 @@ for(const file of ['Veil','Frost-White','Hollow']){
   for(let i=0;i<=Math.ceil(60*m.duration);i++){
    f.draw(m,Math.min(i/60,m.duration),0x11aaff)
    model.updateMatrixWorld(true)
+   const seam=model.getObjectByName('Torso').localToWorld(new T.Vector3(0,-1,0))
+   const hips=model.getObjectByName('Root').localToWorld(new T.Vector3(0,2,0))
+   assert(seam.distanceTo(hips)<.05,file+' '+m.name+' waist separated')
    for(const p of pivots)assert(model.getObjectByName(p).matrixWorld.elements.every(Number.isFinite))
    scene.traverse(o=>{if(o.visible&&o.geometry)assert(o.geometry.attributes.position.array.every(Number.isFinite))})
    samples++
   }
  }
- f.dispose();assert.equal(scene.children.length,0);assert.equal(model.position.length(),0)
+ f.dispose()
+ assert.equal(model.getObjectByName('Torso').position.y,3)
+ assert.equal(scene.children.length,0);assert.equal(model.position.length(),0)
 }
 console.log(moves.length,'actions,',samples,'samples passed')

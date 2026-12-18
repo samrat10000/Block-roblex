@@ -20,6 +20,39 @@ gradient.addColorStop(0,'#1014218a');gradient.addColorStop(.44,'#151d2b34');grad
 ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256)
 const shadow=new T.Mesh(new T.PlaneGeometry(7,4),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}))
 shadow.rotation.x=-Math.PI/2;shadow.position.y=-.03;scene.add(shadow)
+// Shadow receivers are transparent so the existing studio backdrop stays visible.
+gl.shadowMap.enabled=true
+gl.shadowMap.type=T.PCFShadowMap
+const key=scene.children.find(o=>o.isDirectionalLight)
+key.position.set(-5,11,6)
+key.castShadow=true
+key.shadow.mapSize.set(1024,1024)
+Object.assign(key.shadow.camera,{left:-6,right:6,bottom:-6,top:6,near:.1,far:27})
+key.shadow.camera.updateProjectionMatrix()
+key.shadow.normalBias=.021;key.shadow.bias=-.00035;key.shadow.radius=3
+const floor=new T.Mesh(new T.PlaneGeometry(36,36),new T.ShadowMaterial({opacity:.22,color:0x141929,depthWrite:false}))
+floor.receiveShadow=true;floor.rotation.x=-Math.PI/2;floor.position.y=-.048;scene.add(floor)
+const feet=[-1,1].map(()=>{
+ const o=shadow.clone();o.material=shadow.material.clone();scene.add(o);return o
+})
+let soles=[],pelvis
+const groundPoint=new T.Vector3()
+function grounding(){
+ if(!pelvis)return
+ floor.visible=!solo
+ shadow.position.set(pelvis.position.x,-.03,pelvis.position.z)
+ shadow.material.opacity=.64/(1+Math.abs(pelvis.position.y))
+ floor.material.opacity=fx?.36:.21
+ for(const [i,leg] of soles.entries()){
+  const contact=feet[i]
+  contact.visible=!solo
+  leg.localToWorld(groundPoint.set(0,-1.95,0))
+  const h=Math.max(0,groundPoint.y-.12)
+  contact.position.set(groundPoint.x,-.025,groundPoint.z)
+  contact.scale.set(.328+.1*h,.5+.17*h,1)
+  contact.material.opacity=.93*Math.exp(-3*h)
+ }
+}
 const names=['Frost','Rio','Ash','Vale','Rune','Nico','Jett','Orbit','Hollow','Veil'],desc=['Snowboarder','Faded denim','Crimson puffer','Antler knit','Dusk mantle','Night shift','Shearling','Rose circuit','Antler mask','Chain bearer']
 let index=9,white=false,walking=false,hidden=false,solo=false,model,board,view=0,serial=0,dirty=true
 function active(selector,i){document.querySelectorAll(selector+' button').forEach((b,k)=>{b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k)})}
@@ -92,7 +125,13 @@ async function load(){
  if(rev!==serial)return
  if(model){scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}
  $('#power').selectedIndex=0;$('#power').hidden=index!==9;$('#combat').hidden=false;model=next;scene.add(model);board=model.getObjectByName('Snowboard')
+ pelvis=model.getObjectByName('Root')
+ soles=['Leg_L','Leg_R'].map(n=>model.getObjectByName(n))
  model.traverse(o=>{
+  if(o.isMesh){
+   o.castShadow=o.geometry.attributes.position.count>60
+   o.receiveShadow=true
+  }
   if(o.material?.map)o.material.map.anisotropy=4
   if(o.material?.name==='Mercury')o.material.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -168,7 +207,7 @@ gl.setAnimationLoop(ms=>{
   fxTime+=dt*(fight?(running?Number($('#rate').value):0):1)
   fx.update(fxTime,!walking&&!fight&&!$('.tools select').selectedIndex,!!fight);dirty=true}
  if(controls.autoRotate)controls.update()
- if(dirty){gl.render(scene,cam);dirty=false}
+ if(dirty){grounding();gl.render(scene,cam);dirty=false}
 })
 const gallery=$('#gallery')
 $('#dismiss').onclick=()=>gallery.close()

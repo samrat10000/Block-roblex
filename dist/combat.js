@@ -52,9 +52,10 @@ move('Parry · counter',1.32,[[.26,0],[.69,1]],
 move('Meteor smash',2.04,[[1.21,4]],
  [.34,-.27,0,.23,.39,.78,.78,.29,-.25,0,0,.32],
  [.76,.08,1.18,-.17,-.28,-2.88,-2.88,-.63,.72,0,0,.14],
- [.94,.32,1.23,-.23,-.31,-3.03,-3.03,-.44,.65],
- [1.21,.78,0,.04,.79,-.94,-.94,-.35,.38,0,0,.14],
- [1.57,.64,0,.18,.44,-.19,-.19,-.27,.31,0,0,.18])
+ [.94,.32,1.23,-.23,-.31,-3.03,-3.03,.16,.65],
+ [1.21,.78,0,.04,1.08,-1.19,-1.19,1.21,1.39,0,0,.12],
+ [1.42,.78,0,.08,.93,-1.03,-1.03,1.07,1.29,0,0,.15],
+ [1.71,.42,0,.18,.42,-.27,-.27,.16,.54,0,0,.18])
 move('Twin palm burst',1.94,[[.99,0],[.99,1]],
  [.49,-.31,0,0,-.21,.32,.32,-.24,.24,0,0,.91],
  [.81,-.43,0,0,-.18,-.38,-.38,-.31,.31,0,0,.48],
@@ -107,24 +108,73 @@ export function fighter(model,scene,camera){
   trail.frustumCulled=false;layer.add(trail)
   return {ring,m,star,pos,trail,p}
  })
- function apply(keys,t){
+ // Monotone cubic curves retain velocity through consecutive keys.
+ function sample(keys,t){
   let i=1
   while(i<keys.length-1&&keys[i][0]<t)i++
-  const a=keys[i-1],b=keys[i],f=T.MathUtils.smoothstep(t,a[0],b[0])
-  const [,z,y,twist,pitch,l,r,lk,rk,yaw,roll,spread]=a.map((x,j)=>x+(b[j]-x)*f)
-  root.position.set(0,y,z);root.rotation.y=yaw
-  body.position.y=3;body.rotation.set(pitch,twist,roll,'YXZ')
-  head.rotation.set(-pitch*.74,-twist*.72,-roll*.64)
-  limbs[0].rotation.set(l,0,-spread,'ZXY');limbs[1].rotation.set(r,0,spread,'ZXY')
-  limbs[2].rotation.set(lk,0,-.14);limbs[3].rotation.set(rk,0,.14)
-  // Keep the lowest supporting boot corner on the ground.
-  if(y<.25){
-   const foot=a=>2-2*Math.cos(a)*Math.cos(.14)-.5*(Math.abs(Math.sin(a))+Math.abs(Math.cos(a)*Math.sin(.14)))
-   root.position.y-=Math.min(foot(lk),foot(rk))*(1-y/.25)
+  const a=keys[i-1],b=keys[i],span=b[0]-a[0]
+  const u=T.MathUtils.clamp((t-a[0])/span,0,1)
+  function slope(j,k){
+   if(j===0||j===keys.length-1)return 0
+   const x=keys[j-1],y=keys[j],z=keys[j+1]
+   const l=(y[k]-x[k])/(y[0]-x[0]),r=(z[k]-y[k])/(z[0]-y[0])
+   return l*r<=0?0:2*l*r/(l+r)
   }
+  return a.map((x,k)=>x+(b[k]-x)*u*u*(3-2*u)+span*u*(1-u)*((1-u)*slope(i-1,k)-u*slope(i,k)))
+ }
+ const scarf=get('Scarf')
+ const bend=new T.Vector3()
+ function apply(keys,t){
+  const [,z,y,twist,pitch,l,r,lk,rk,yaw,roll,spread]=sample(keys,t)
+  const prev=sample(keys,t-.068)
+  const drive=twist-prev[3],lean=pitch-prev[4]
+  // Plant alternating supports through short strikes. Release the plant in flight.
+  const lock=(1-T.MathUtils.smoothstep(y,0,.15))*(1-T.MathUtils.smoothstep(Math.max(Math.abs(lk),Math.abs(rk)),.36,.76))
+  const travel=T.MathUtils.clamp(z,-.47,.47)
+  const left=T.MathUtils.lerp(lk,Math.asin((travel-.33)/2),lock)
+  const right=T.MathUtils.lerp(rk,Math.asin((travel+.33)/2),lock)
+  const stride=.14+.07*Math.min(1,Math.abs(pitch))
+  limbs[2].rotation.set(left,0,-stride);limbs[3].rotation.set(right,0,stride)
+  const foot=a=>2-2*Math.cos(a)*Math.cos(stride)-.5*(Math.abs(Math.sin(a))+Math.abs(Math.cos(a)*Math.sin(stride)))
+  const offset=Math.min(foot(left),foot(right))
+  root.position.set(0,y-offset*(1-T.MathUtils.smoothstep(y,0,.32)),z)
+  root.rotation.y=yaw
+  body.rotation.set(pitch,twist,roll,'YXZ')
+  // The torso's local bottom remains seated between the leg pivots.
+  bend.set(0,1,0).applyQuaternion(body.quaternion)
+  body.position.copy(bend);body.position.y+=1.965
+  head.rotation.set(-pitch*.6-.1*lean,-twist*.73+.13*drive,-roll*.64)
+  limbs[0].rotation.set(l,0,-spread,'ZXY');limbs[1].rotation.set(r,0,spread,'ZXY')
+  if(scarf){
+   scarf.rotation.y=T.MathUtils.clamp(-drive*.19,-.22,.22)
+   scarf.rotation.x=T.MathUtils.clamp(-lean*.35-.09*Math.abs(drive),-.27,.035)
+  }
+ }
+ const fragments=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0x555361,roughness:.83}),48)
+ const mote=new T.Object3D()
+ fragments.frustumCulled=false;layer.add(fragments)
+ function rubble(move,t){
+  const hit=move.hits.find(([time,id])=>id===4&&t>=time&&t<time+.83)
+  fragments.visible=!!hit
+  if(!hit)return
+  const dt=t-hit[0]
+  for(let i=0;i<48;i++){
+   const a=i*2.39996,s=.5+.5*Math.sin(i*53.52)
+   const r=.46+(.74+s*2.76)*(1-Math.exp(-dt*4))
+   const vy=1.2+4.8*(.5+.5*Math.cos(18.19*i))
+   const bounce=dt-2*vy/19.6
+   const h=bounce<0?vy*dt-9.8*dt*dt:Math.max(0,.27*vy*bounce-9.8*bounce*bounce)
+   const size=(.023+.107*s)*(1-T.MathUtils.smoothstep(dt,.47,.83))
+   mote.position.set(r*Math.cos(a),size+h,2.37+r*Math.sin(a))
+   mote.rotation.set(i+dt*8,a+dt*11,dt*i)
+   mote.scale.set(size*1.45,size*.62,size);mote.updateMatrix()
+   fragments.setMatrixAt(i,mote.matrix)
+  }
+  fragments.instanceMatrix.needsUpdate=true
  }
  const tip=id=>limbs[id].localToWorld(new T.Vector3(0,-2,.12))
  function draw(move,t,color){
+  rubble(move,t)
   light.intensity=0
   const active=move.hits.filter(([time])=>t>=time-.22&&t<time+.29).slice(-2)
   sparks.forEach(({ring,m,star,pos,trail,p},k)=>{
@@ -142,21 +192,38 @@ export function fighter(model,scene,camera){
    }
    if(dt<0)return
    apply(move.frames,time)
-   const center=ground?new T.Vector3(0,.04,1.5):tip(id)
+   const center=ground?new T.Vector3(0,.04,2.37):tip(id)
    const u=dt/.29
    light.position.copy(center);light.color.set(color);light.intensity=12*(1-u)**3
    ring.visible=star.visible=true
-   m.color.set(color).lerp(new T.Color(0xffffff),.77*(1-u));m.opacity=(1-u)**1.6
+   m.color.set(color).lerp(new T.Color(0xffffff),.77*(1-u));m.opacity=(1-u)**1.65*(ground?.54:.86)
    ring.position.copy(center);star.position.copy(center)
    if(ground)ring.rotation.set(-Math.PI/2,0,0)
    else ring.quaternion.copy(camera.quaternion)
-   star.quaternion.copy(ring.quaternion)
-   ring.scale.setScalar((ground?4:1.31)*Math.sqrt(u+.018))
+   // Use the leading limb's approach as the axis of a spray in world space.
+   // Keep the pressure wave on the floor for slams.
+   ring.visible=ground
+   ring.scale.setScalar(4*Math.sqrt(u+.018))
+   const axis=new T.Vector3(0,1,0)
+   if(!ground){
+    apply(move.frames,time-.067)
+    axis.subVectors(center,tip(id)).normalize()
+   }
+   const side=new T.Vector3().crossVectors(axis,Math.abs(axis.y)>.9?new T.Vector3(1,0,0):new T.Vector3(0,1,0)).normalize()
+   const up=new T.Vector3().crossVectors(axis,side)
+   const radial=new T.Vector3(),v=new T.Vector3(),point=new T.Vector3()
    for(let j=0;j<24;j++){
-    const angle=j*2.4,r=(.37+.61*Math.abs(Math.sin(j*13.21)))*(ground?3.6:1.45)
+    const angle=j*2.4,s=.5+.5*Math.sin(j*13.21)
+    radial.copy(side).multiplyScalar(Math.cos(angle)).addScaledVector(up,Math.sin(angle))
+    v.copy(radial).multiplyScalar(ground?2+2*s:.36+1.28*s)
+     .addScaledVector(axis,ground?.4+.7*Math.cos(j)**2:.22+1.7*Math.cos(j)**2)
+    const d=1-Math.exp(-3.4*u),width=.012+.022*s
     for(let n=0;n<3;n++){
-     const d=r*(n===1?.61+.51*u:.04+u),a=angle+(n-1)*.079
-     pos.setXYZ(j*3+n,Math.cos(a)*d,Math.sin(a)*d,0)
+     const dist=n===1?d+.22*(1-u):d*.92
+     point.copy(v).multiplyScalar(dist).addScaledVector(side,(n-1)*width*Math.sin(angle))
+      .addScaledVector(up,-(n-1)*width*Math.cos(angle))
+     point.y-=.52*u*u
+     pos.setXYZ(j*3+n,point.x,point.y,point.z)
     }
    }
    pos.needsUpdate=true
@@ -166,6 +233,10 @@ export function fighter(model,scene,camera){
  function dispose(){
   layer.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});scene.remove(layer)
   root.position.set(0,0,0);root.rotation.y=0
+  fragments.dispose()
+  if(scarf)scarf.rotation.set(0,0,0)
+  head.rotation.set(0,0,0)
+  body.position.set(0,3,0)
   body.rotation.set(0,0,0,'XYZ')
   limbs.forEach(o=>o.rotation.set(0,0,0,'XYZ'))
  }
